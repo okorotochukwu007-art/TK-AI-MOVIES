@@ -1494,15 +1494,23 @@ export function rankInAppMoviesForQuery(
       // 2. Exact / substring / fuzzy / token similarity match (only for non-category queries)
       if (qNorm.length >= 2) {
         const titleSim = computeTitleSimilarity(effectiveQuery, m.title);
+        const isPrimaryTitle = titleNorm === qNorm || titleNorm.startsWith(qNorm) || titleNorm.startsWith(`${qNorm} `);
+        const isBuriedInSubtitle = !isPrimaryTitle && (titleNorm.includes(`, ${qNorm}`) || titleNorm.includes(`or ${qNorm}`) || titleNorm.includes(`and ${qNorm}`) || titleNorm.includes(` the ${qNorm}`));
+
         if (titleNorm === qNorm) {
-          score += 180;
+          score += 200;
           relevanceBand = 3;
         } else if (titleNorm.startsWith(qNorm)) {
-          score += 130;
+          score += 150;
           relevanceBand = 3;
         } else if (hasWordBoundaryPhrase(titleNorm, qNorm) || titleNorm.includes(qNorm)) {
-          score += 115;
-          relevanceBand = 2;
+          if (isBuriedInSubtitle) {
+            score += 15;
+            relevanceBand = 1;
+          } else {
+            score += 115;
+            relevanceBand = 2;
+          }
         } else if (titleSim >= 0.68) {
           score += Math.round(titleSim * 110);
           relevanceBand = 2;

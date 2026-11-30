@@ -2003,17 +2003,25 @@ export async function searchTmdbMovieCatalog(options: {
     });
   }
 
+  const getTier = (title: string) => {
+    const tNorm = normalizeSearchText(title);
+    if (tNorm === normClean) return 3;
+    if (tNorm.startsWith(normClean) || tNorm.startsWith(`${normClean} `)) return 2;
+    const isBuried = tNorm.includes(`, ${normClean}`) || tNorm.includes(`or ${normClean}`) || tNorm.includes(`and ${normClean}`);
+    if (isBuried) return 0;
+    if (tNorm.includes(normClean)) return 1;
+    return 0;
+  };
+
   if (sort === 'top_rated') {
     items = [...items].sort((a, b) => b.rating - a.rating || b.voteCount - a.voteCount);
   } else if (sort === 'trending') {
     items = [...items].sort((a, b) => b.popularity - a.popularity || b.voteCount - a.voteCount);
   } else if (sort === 'popular') {
     items = [...items].sort((a, b) => {
-      const aNorm = normalizeSearchText(a.title);
-      const bNorm = normalizeSearchText(b.title);
-      const aExact = aNorm === normClean ? 2 : aNorm.startsWith(normClean) ? 1 : 0;
-      const bExact = bNorm === normClean ? 2 : bNorm.startsWith(normClean) ? 1 : 0;
-      if (aExact !== bExact) return bExact - aExact;
+      const tierA = getTier(a.title);
+      const tierB = getTier(b.title);
+      if (tierB !== tierA) return tierB - tierA;
       const aScore = Math.log10(Math.max(10, a.voteCount + 1)) * 25 + Math.min(40, a.popularity);
       const bScore = Math.log10(Math.max(10, b.voteCount + 1)) * 25 + Math.min(40, b.popularity);
       return bScore - aScore;
@@ -2021,11 +2029,9 @@ export async function searchTmdbMovieCatalog(options: {
   } else {
     // Default ('latest'): exact/strong title match first, then 2026 First -> Trending Next -> Deep Impression
     items = [...items].sort((a, b) => {
-      const aNorm = normalizeSearchText(a.title);
-      const bNorm = normalizeSearchText(b.title);
-      const aExact = aNorm === normClean ? 2 : aNorm.startsWith(normClean) ? 1 : 0;
-      const bExact = bNorm === normClean ? 2 : bNorm.startsWith(normClean) ? 1 : 0;
-      if (aExact !== bExact) return bExact - aExact;
+      const tierA = getTier(a.title);
+      const tierB = getTier(b.title);
+      if (tierB !== tierA) return tierB - tierA;
       const tA = getThreeTierPriority({
         title: a.title,
         releaseDate: a.releaseDate,

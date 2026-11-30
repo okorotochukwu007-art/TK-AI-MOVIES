@@ -997,7 +997,8 @@ export const CinemaSmartSearch: React.FC<CinemaSmartSearchProps> = React.memo(({
   }, [allAppMovies, inAppMatches, query]);
 
   const isActiveSearch = query.trim().length >= 2;
-  const recognized = outsideResult?.recognizedMovie;
+  const isProductionDomain = typeof window !== 'undefined' && window.location.hostname.includes('tkstoryworld.name.ng');
+  const recognized = isProductionDomain ? null : outsideResult?.recognizedMovie;
   const outsideMovies = useMemo(() => {
     const raw = outsideResult?.outsideMovies || [];
     if (raw.length === 0) return [];

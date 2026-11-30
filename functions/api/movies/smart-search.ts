@@ -4,7 +4,7 @@ import {
   MovieItem,
   SearchQueryMode,
   SearchSortOption,
-} from '../../../src/types/cinema.ts';
+} from '../../../src/types/cinema';
 import {
   detectMovieCategoryIntent,
   detectNonMovieQuery,
@@ -13,7 +13,7 @@ import {
   isPlotDescriptionQuery,
   normalizeSearchText,
   SUPPORTED_MOVIE_CATEGORIES,
-} from '../../../src/utils/smartMovieSearch.ts';
+} from '../../../src/utils/smartMovieSearch';
 import {
   applyLiveReleasePrecedence,
   doesCandidateMatchMovieTitle,
@@ -29,7 +29,7 @@ import {
   searchTmdbMovieCatalog,
   searchVimeoOutsideApp,
   TRAILER_COMPILATION_REGEX,
-} from '../../../src/server/multiSourceSearchHelpers.ts';
+} from '../../../src/server/multiSourceSearchHelpers';
 
 interface CloudflarePagesContext {
   request: Request;

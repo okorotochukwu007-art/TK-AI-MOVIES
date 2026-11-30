@@ -1343,11 +1343,14 @@ export async function onRequestGet(context: CloudflarePagesContext): Promise<Res
     hydrateProcessEnv(context.env);
     const url = new URL(context.request.url);
     const query = (url.searchParams.get('q') || url.searchParams.get('query') || '').trim();
+    const tmdbKey = context.env?.TMDB_API_KEY || context.env?.VITE_TMDB_API_KEY || process.env.TMDB_API_KEY || '03d4f6862d36f47899813476e6f4e98f';
+    const geminiKey = context.env?.GEMINI_API_KEY || context.env?.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY || '';
+
     const result = await executeSmartMovieSearch(
       query,
       new Set<string>(),
-      context.env?.GEMINI_API_KEY,
-      context.env?.TMDB_API_KEY || context.env?.VITE_TMDB_API_KEY,
+      geminiKey,
+      tmdbKey,
       {
         sort: parseSortParam(url.searchParams.get('sort')),
         page: Number(url.searchParams.get('page')) || 1,
@@ -1379,11 +1382,14 @@ export async function onRequestPost(context: CloudflarePagesContext): Promise<Re
     const existingIds = new Set<string>(
       Array.isArray(body.existingVideoIds) ? body.existingVideoIds : []
     );
+    const tmdbKey = context.env?.TMDB_API_KEY || context.env?.VITE_TMDB_API_KEY || process.env.TMDB_API_KEY || '03d4f6862d36f47899813476e6f4e98f';
+    const geminiKey = context.env?.GEMINI_API_KEY || context.env?.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY || '';
+
     const result = await executeSmartMovieSearch(
       query,
       existingIds,
-      context.env?.GEMINI_API_KEY,
-      context.env?.TMDB_API_KEY || context.env?.VITE_TMDB_API_KEY,
+      geminiKey,
+      tmdbKey,
       {
         sort: parseSortParam(body.sort),
         page: Number(body.page) || 1,

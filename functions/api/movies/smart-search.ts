@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { searchMoviesOutsideApp } from '../../../src/server/movieSearchService.ts';
-import { repo } from '../../../src/server/supabaseRepo.ts';
-import { SearchSortOption } from '../../../src/types/cinema.ts';
+import { searchMoviesOutsideApp } from '../../../src/server/movieSearchService';
+import { repo } from '../../../src/server/supabaseRepo';
+import { SearchSortOption } from '../../../src/types/cinema';
 
 interface CloudflarePagesContext {
   request: Request;

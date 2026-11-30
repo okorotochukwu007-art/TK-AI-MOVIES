@@ -728,8 +728,7 @@ export function computeTitleSimilarity(rawQuery: string, candidateTitle: string)
   const tNorm = normalizeSearchText(candidateTitle);
   if (!qNorm || !tNorm) return 0;
   if (qNorm === tNorm) return 1;
-  if (tNorm.startsWith(qNorm) && qNorm.length >= 4) return 0.94;
-  if (tNorm.includes(qNorm) && qNorm.length >= 4) return 0.88;
+  if (tNorm.startsWith(qNorm) && qNorm.length >= 4 && qNorm.length / tNorm.length >= 0.75) return 0.94;
 
   // Compare whole compact strings (catches "Spidarman" vs "Spider-Man" -> "spidarman" vs "spiderman")
   const qCompact = qNorm.replace(/\s+/g, '');
@@ -738,7 +737,7 @@ export function computeTitleSimilarity(rawQuery: string, candidateTitle: string)
   if (compactMax >= 4 && Math.abs(qCompact.length - tCompact.length) <= 3) {
     const cDist = damerauLevenshtein(qCompact, tCompact);
     const cSim = 1 - cDist / compactMax;
-    if (cSim >= 0.76 && (qCompact[0] === tCompact[0] || cSim >= 0.84)) {
+    if (cSim >= 0.84 && (qCompact[0] === tCompact[0] || cSim >= 0.90)) {
       return Math.min(0.95, cSim);
     }
   }
@@ -766,7 +765,7 @@ export function computeTitleSimilarity(rawQuery: string, candidateTitle: string)
 
   const coverage = matchedWeight / qTokens.length;
   const lengthRatio = Math.min(qTokens.length, tTokens.length) / Math.max(qTokens.length, tTokens.length);
-  if (coverage < 0.72) return 0;
+  if (coverage < 0.85) return 0;
   return coverage * (0.75 + 0.25 * lengthRatio);
 }
 
@@ -801,7 +800,7 @@ export function findTypoCorrection(
     const tNorm = normalizeSearchText(title);
     if (!tNorm || tNorm === qNorm) return null; // Already exact match!
     const sim = computeTitleSimilarity(cleaned, title);
-    if (sim >= 0.76 && (!bestMatch || sim > bestMatch.score)) {
+    if (sim >= 0.92 && (!bestMatch || sim > bestMatch.score)) {
       bestMatch = { title, score: sim };
     }
   }

@@ -84,3 +84,15 @@
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
+
+/* GPU acceleration and paint optimization for butter-smooth scrolling and typing */
+.gpu-accelerated {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.movie-card-container {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+}
+

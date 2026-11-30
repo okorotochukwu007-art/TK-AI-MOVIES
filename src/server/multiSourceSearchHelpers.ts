@@ -1988,6 +1988,21 @@ export async function searchTmdbMovieCatalog(options: {
     .map((r) => mapTmdbRowToCatalogItem(r, inAppLookup));
 
   const normClean = normalizeSearchText(clean);
+  const queryTokens = extractDistinctiveTitleTokens(clean);
+  if (queryTokens.length > 0 && clean.length >= 3) {
+    items = items.filter((item) => {
+      if (!item || !item.title) return false;
+      const itemTitleNorm = normalizeSearchText(item.title);
+      if (itemTitleNorm.includes(normClean) || normClean.includes(itemTitleNorm)) return true;
+      const itemTokens = extractDistinctiveTitleTokens(item.title);
+      const matchingTokens = queryTokens.filter((qt) =>
+        itemTokens.some((it) => it.includes(qt) || qt.includes(it))
+      );
+      const minMatch = queryTokens.length <= 2 ? queryTokens.length : Math.ceil(queryTokens.length * 0.5);
+      return matchingTokens.length >= minMatch;
+    });
+  }
+
   if (sort === 'top_rated') {
     items = [...items].sort((a, b) => b.rating - a.rating || b.voteCount - a.voteCount);
   } else if (sort === 'trending') {

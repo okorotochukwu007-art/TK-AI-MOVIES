@@ -40,6 +40,7 @@ function hydrateProcessEnv(env: Record<string, string | undefined>) {
   if (env.SUPABASE_SERVICE_ROLE_KEY) process.env.SUPABASE_SERVICE_ROLE_KEY = env.SUPABASE_SERVICE_ROLE_KEY;
   if (env.SUPABASE_SERVICE_ROLE_K && !process.env.SUPABASE_SERVICE_ROLE_KEY) process.env.SUPABASE_SERVICE_ROLE_KEY = env.SUPABASE_SERVICE_ROLE_K;
   if (env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = env.GEMINI_API_KEY;
+  if (env.VITE_GEMINI_API_KEY && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = env.VITE_GEMINI_API_KEY;
 }
 
 export async function onRequestGet(context: CloudflarePagesContext): Promise<Response> {

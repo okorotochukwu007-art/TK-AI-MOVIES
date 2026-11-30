@@ -677,7 +677,7 @@ class SupabaseRepository {
   }
 
   private getNormalizedSupabaseUrl(): string | null {
-    const raw = process.env.SUPABASE_URL?.trim();
+    const raw = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL)?.trim();
     if (!raw || !raw.startsWith('http') || raw.includes('your-project-ref')) {
       return null;
     }
@@ -693,7 +693,9 @@ class SupabaseRepository {
     const url = this.getNormalizedSupabaseUrl();
     const key =
       process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-      process.env.SUPABASE_ANON_KEY?.trim();
+      process.env.SUPABASE_SERVICE_ROLE_K?.trim() ||
+      process.env.SUPABASE_ANON_KEY?.trim() ||
+      process.env.VITE_SUPABASE_ANON_KEY?.trim();
 
     if (url && key && !key.includes('your-supabase')) {
       try {
